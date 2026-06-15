@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certification IA Générative — Examen Blanc (45 questions)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: #e2e0d8;
+    --border2: #c8c5bb;
+    --text: #1a1916;
+    --text2: #5c5a52;
+    --text3: #9a9890;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-border: #bbf7d0;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #b45309;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --purple-border: #ddd6fe;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --teal-border: #99f6e4;
+    --pink: #db2777;
+    --pink-bg: #fdf2f8;
+    --pink-border: #fbcfe8;
+    --accent: #2563eb;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .site-header .logo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 20px; }
+  .timer-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface2);
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  .timer-display.urgent { color: var(--red); border-color: var(--red-border); background: var(--red-bg); }
+  .progress-text { font-size: 12px; color: var(--text3); }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 56px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 14px;
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 10px; padding: 0 4px;
+  }
+  .q-list { display: flex; flex-direction: column; gap: 3px; }
+  .q-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 9px; border-radius: var(--radius-sm);
+    cursor: pointer; border: 1px solid transparent; transition: all .12s;
+  }
+  .q-item:hover { background: var(--surface2); border-color: var(--border); }
+  .q-item.active { background: var(--blue-bg); border-color: var(--blue-border); }
+  .q-item.active .q-num { background: var(--blue); color: #fff; }
+  .q-item.done { background: var(--green-bg); border-color: var(--green-border); }
+  .q-item.done .q-num { background: var(--green); color: #fff; }
+  .q-item.partial { background: var(--amber-bg); border-color: var(--amber-border); }
+  .q-item.partial .q-num { background: var(--amber); color: #fff; }
+  .q-item.failed { background: var(--red-bg); border-color: var(--red-border); }
+  .q-item.failed .q-num { background: var(--red); color: #fff; }
+  .q-num {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--surface2); font-size: 10.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2); flex-shrink: 0;
+  }
+  .q-meta { flex: 1; min-width: 0; }
+  .q-topic { font-size: 11.5px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-type-badge { font-size: 9.5px; color: var(--text3); margin-top: 1px; }
+  .sidebar-divider { height: 1px; background: var(--border); margin: 14px 0; }
+  .sidebar-score { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+  .sidebar-score .score-val { font-size: 24px; font-weight: 600; color: var(--text); }
+  .sidebar-score .score-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* MAIN */
+  .main { padding: 28px 32px; max-width: 820px; }
+
+  /* BADGE */
+  .type-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 20px; margin-bottom: 14px;
+    text-transform: uppercase; letter-spacing: .05em;
+  }
+  .badge-drag { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .badge-order { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+  .badge-tf { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); }
+  .badge-mcq { background: var(--pink-bg); color: var(--pink); border: 1px solid var(--pink-border); }
+
+  /* SCENARIO */
+  .scenario-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 14px; }
+  .scenario-label {
+    font-size: 10.5px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: .08em;
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .scenario-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .scenario-text { font-size: 13.5px; line-height: 1.85; color: var(--text); }
+
+  .task-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 13px 16px; margin-bottom: 8px; font-size: 13px; color: var(--text);
+    line-height: 1.65; font-style: italic;
+  }
+  .credit-note { font-size: 11.5px; color: var(--text3); margin-bottom: 16px; }
+
+  /* DRAG & DROP */
+  .drag-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .col-header { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 13px; margin-bottom: 7px; font-size: 12.5px; cursor: grab; color: var(--text);
+    transition: border-color .12s, box-shadow .12s; line-height: 1.5; user-select: none;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card:active { cursor: grabbing; }
+  .card.dragging { opacity: .35; border-style: dashed; }
+  .prom-lbl { font-size: 12px; color: var(--text2); line-height: 1.5; margin-bottom: 4px; }
+  .dropzone {
+    min-height: 50px; border: 1.5px dashed var(--border2); border-radius: var(--radius-sm);
+    margin-bottom: 10px; padding: 6px; background: var(--bg);
+    transition: border-color .12s, background .12s;
+  }
+  .dropzone.over { border-color: var(--blue); background: var(--blue-bg); }
+  .dropzone .card { cursor: default; margin-bottom: 0; }
+
+  /* ORDER */
+  .order-list { margin-bottom: 16px; }
+  .order-item {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 11px 14px; margin-bottom: 7px; font-size: 13px; cursor: grab;
+    display: flex; align-items: flex-start; gap: 12px; color: var(--text);
+    line-height: 1.55; transition: border-color .12s; user-select: none;
+  }
+  .order-item:hover { border-color: var(--border2); }
+  .order-item.drag-over { border-color: var(--blue); background: var(--blue-bg); }
+  .order-item:active { cursor: grabbing; }
+  .order-num {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--surface2);
+    font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+    color: var(--text2); flex-shrink: 0; margin-top: 1px; font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* TRUE/FALSE */
+  .tf-list { margin-bottom: 16px; }
+  .tf-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 13px 16px; margin-bottom: 8px; }
+  .tf-stmt { font-size: 13px; line-height: 1.65; color: var(--text); margin-bottom: 10px; }
+  .tf-num { font-weight: 600; color: var(--text3); margin-right: 4px; }
+  .tf-btns { display: flex; gap: 8px; }
+  .tf-btn {
+    padding: 6px 20px; border-radius: 20px; font-size: 12.5px; cursor: pointer;
+    border: 1px solid var(--border2); background: var(--surface2); color: var(--text2);
+    font-weight: 500; transition: all .12s; font-family: 'Inter', sans-serif;
+  }
+  .tf-btn:hover { border-color: var(--border2); background: var(--bg); }
+  .tf-btn.sel-v { background: var(--green); color: #fff; border-color: var(--green); }
+  .tf-btn.sel-f { background: var(--red); color: #fff; border-color: var(--red); }
+
+  /* MCQ (checkbox) */
+  .mcq-list { margin-bottom: 6px; }
+  .mcq-hint { font-size: 11.5px; color: var(--text3); margin-bottom: 10px; font-style: italic; }
+  .mcq-option {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px 14px; margin-bottom: 8px; font-size: 13px; line-height: 1.6;
+    cursor: pointer; display: flex; align-items: flex-start; gap: 12px;
+    color: var(--text); transition: all .12s; user-select: none;
+  }
+  .mcq-option:hover { border-color: var(--border2); background: var(--surface2); }
+  .mcq-option.selected { border-color: var(--blue); background: var(--blue-bg); }
+  .mcq-box {
+    width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--border2);
+    background: var(--surface); flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
+    transition: all .12s;
+  }
+  .mcq-option.selected .mcq-box { background: var(--blue); border-color: var(--blue); }
+  .mcq-option.selected .mcq-box::after { content: '✓'; }
+
+  /* RESULT BANNER */
+  .result-banner { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 13px; line-height: 1.6; margin-bottom: 16px; display: none; }
+  .result-banner.show { display: block; }
+  .result-banner.ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .result-banner.partial { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .result-banner.bad { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+
+  /* ACTIONS */
+  .actions { display: flex; gap: 10px; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--border); }
+  .btn {
+    padding: 9px 20px; border-radius: var(--radius-sm); font-size: 13px; cursor: pointer;
+    border: 1px solid var(--border2); background: var(--surface); color: var(--text);
+    font-weight: 500; transition: all .12s; font-family: 'Inter', sans-serif;
+  }
+  .btn:hover { background: var(--surface2); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #1d4ed8; }
+
+  /* FINAL SCORE */
+  .final-wrap { padding: 40px 0; text-align: center; }
+  .final-pct { font-size: 64px; font-weight: 600; color: var(--text); line-height: 1; margin-bottom: 8px; }
+  .final-sub { font-size: 15px; color: var(--text2); margin-bottom: 32px; }
+  .final-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; margin-bottom: 28px; }
+  .final-cell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 6px; text-align: center; }
+  .final-cell .fc-q { font-size: 10px; color: var(--text3); margin-bottom: 4px; }
+  .final-cell .fc-s { font-size: 16px; font-weight: 600; }
+  .final-by-topic { text-align: left; max-width: 500px; margin: 0 auto 24px; }
+  .final-by-topic h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 10px; }
+  .topic-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+  .topic-row span:last-child { font-weight: 600; }
+
+  #question-panel { min-height: 400px; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main { padding: 16px; }
+    .drag-layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo"><div class="logo-dot"></div>Certiport — IA Générative · Examen Blanc (45 Q)</div>
+  <div class="header-right">
+    <span class="progress-text" id="progress-text">Question 1 / 45</span>
+    <div class="timer-display" id="timer">00:50:00</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Questions</div>
+    <div class="q-list" id="q-list"></div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-score">
+      <div class="score-val" id="sidebar-score">—</div>
+      <div class="score-lbl">Score actuel</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div id="question-panel"></div>
+  </main>
+</div>
+
+<script>
+/* ===================== QUESTION DATA ===================== */
+const Qs = [
+  {
+    "type": "mcq",
+    "category": "D1 - Types d'IA & Fondements",
+    "topic": "Coach sportif Instagram",
+    "multi": false,
+    "scenario": "Une coach fitness possède un compte Instagram de 80 000 abonnés. Elle utilise trois outils différents au quotidien : (1) un tableur qui analyse l'historique de ses 5 dernières années de programmes d'entraînement pour repérer quelles séances génèrent le plus d'engagement selon la saison ; (2) un assistant IA générative qui rédige automatiquement ses légendes de posts, ses stories et ses réponses aux commentaires ; (3) un filtre automatique qui classe les messages privés reçus en 'spam', 'demande de coaching' ou 'partenariat marque'. Elle souhaite mieux comprendre la nature de chacun de ces outils pour choisir lequel utiliser pour sa prochaine tâche : créer un post Instagram annonçant le lancement de son nouveau programme 'Été 2026', avec une accroche originale et un visuel inédit généré spécialement pour l'occasion.",
+    "task": "Quel type d'IA, parmi les 5 vus en formation (Générative, Prédictive, Discriminative, Analytique, Statistique), est le plus adapté pour créer ce post Instagram avec accroche et visuel originaux ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "IA Discriminative, car elle classe les contenus selon leur catégorie avant publication.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "IA Générative, car elle crée du contenu nouveau (texte et image) qui n'existait pas auparavant.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "IA Statistique, car elle calcule la probabilité de succès du post selon les données passées.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "IA Analytique, car elle explique pourquoi les anciens posts ont fonctionné.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D1 - Types d'IA & Fondements",
+    "topic": "Boutique e-commerce - filtre anti-spam",
+    "scenario": "Le service client d'une boutique en ligne de vêtements de sport reçoit chaque jour des milliers de messages : avis clients, demandes de remboursement, commentaires Instagram et e-mails publicitaires non sollicités. L'équipe technique met en place plusieurs systèmes : un système qui trie automatiquement les e-mails entrants en 'légitime' ou 'spam' sans jamais produire de nouveau contenu ; un système qui prévoit le volume de commandes pour le Black Friday à partir des 3 dernières années ; et un système qui rédige automatiquement une réponse personnalisée à chaque avis client laissé sur le site.",
+    "task": "Pour chacune des affirmations suivantes concernant ces systèmes, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Le système de tri des e-mails en 'légitime' ou 'spam' est un exemple d'IA Discriminative, car il classe des données sans en générer de nouvelles.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Le système qui prévoit le volume de commandes pour le Black Friday à partir des années précédentes relève de l'IA Prédictive.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Le système qui rédige automatiquement une réponse personnalisée à un avis client est un exemple d'IA Discriminative, car il doit d'abord classer l'avis comme positif ou négatif.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "L'IA Statistique et l'IA Analytique sont exactement la même chose et peuvent être utilisées comme synonymes dans tous les contextes.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Un système qui calcule uniquement des tendances globales ou des règles de calcul à partir de données, sans chercher à expliquer le 'pourquoi', correspond davantage à l'IA Statistique qu'à l'IA Analytique.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "D1 - Entraînement des modèles",
+    "topic": "Start-up fitness - app de recommandation",
+    "scenario": "Une start-up développe une application mobile de fitness qui recommande des programmes d'entraînement personnalisés. L'équipe de data science explique au reste de l'entreprise le cycle de vie de leur modèle d'IA, en le comparant à un élève qui apprend : il étudie d'abord des centaines d'exercices résolus, puis passe un contrôle de classe sur des cas qu'il n'a jamais vus, et enfin résout des problèmes inédits à l'examen final.",
+    "task": "Remettez dans le bon ordre les 3 phases d'apprentissage d'un modèle d'IA, de la première à la dernière, telles que vues en formation.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Inférence : le modèle utilise ce qu'il a appris sur de nouvelles données réelles (un utilisateur reçoit son programme personnalisé)."
+      },
+      {
+        "id": "s2",
+        "text": "Entraînement : on donne des millions d'exemples de programmes d'entraînement au modèle, qui ajuste ses paramètres."
+      },
+      {
+        "id": "s3",
+        "text": "Validation : on teste le modèle sur des profils utilisateurs qu'il n'a jamais vus pour vérifier ses recommandations."
+      }
+    ],
+    "correctOrder": [
+      "s2",
+      "s3",
+      "s1"
+    ],
+    "userOrder": [
+      "s1",
+      "s2",
+      "s3"
+    ]
+  },
+  {
+    "type": "drag",
+    "category": "D1 - LLM et modèles génératifs",
+    "topic": "Agence marketing - choix de modèles d'IA",
+    "scenario": "Une agence marketing digitale travaille pour une marque de compléments alimentaires sportifs. Pour leur prochaine campagne, l'équipe doit choisir le bon outil parmi : un modèle de diffusion pour produire des visuels publicitaires (ex: Stable Diffusion, Adobe Firefly), un modèle de type Transformer pour rédiger les textes des publicités et répondre aux questions des clients (ex: Claude, GPT), un GAN pour créer des avatars de présentateurs virtuels pour les vidéos produit, et un VAE pour détecter les anomalies dans les images de packaging avant impression (éviter les défauts visuels).",
+    "task": "Associez chaque besoin de l'agence au type de modèle génératif correspondant.",
+    "leftLabel": "Types de modèles",
+    "rightLabel": "Besoins de l'agence",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Modèle de Diffusion"
+      },
+      {
+        "id": "h2",
+        "text": "Modèle Transformer"
+      },
+      {
+        "id": "h3",
+        "text": "GAN (Réseau Antagoniste)"
+      },
+      {
+        "id": "h4",
+        "text": "VAE (Auto-encodeur)"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Produire des visuels publicitaires réalistes pour les réseaux sociaux à partir d'une description textuelle :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Rédiger les textes publicitaires et répondre aux questions des clients via un chatbot :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Créer un avatar/présentateur virtuel original pour les vidéos produit :",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Détecter les anomalies visuelles (défauts) dans les fichiers de packaging avant impression :",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "tf",
+    "category": "D1 - Limites de l'IA",
+    "topic": "Salle de sport - chatbot de réservation",
+    "scenario": "Une chaîne de salles de sport a déployé un chatbot IA sur son site et sa page Instagram pour répondre aux questions des membres : horaires des cours, tarifs des abonnements, disponibilité des coachs. Après trois mois d'utilisation, le responsable digital remarque plusieurs comportements et reçoit des retours d'utilisateurs concernant le chatbot.",
+    "task": "Pour chaque observation rapportée, indiquez si elle illustre une limite réelle de l'IA générative vue en formation (Vrai) ou si elle est incorrecte (Faux).",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Un membre a posé deux fois la même question sur les horaires un mardi et a reçu deux réponses légèrement différentes : cela illustre l'incohérence possible des sorties de l'IA.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Le chatbot a affirmé avec une grande confiance qu'un cours de yoga avait lieu le dimanche à 9h alors que ce cours n'existe pas dans le planning : cela illustre une hallucination.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Le chatbot a annoncé un tarif promotionnel qui a expiré le mois dernier sans le savoir : cela illustre que le contenu généré peut devenir obsolète (évolution rapide).",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Comme le chatbot utilise un LLM de plus de 1000 milliards de paramètres, il est garanti qu'il sera toujours meilleur et plus fiable qu'un modèle plus petit.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Les échanges des membres avec le chatbot ne peuvent jamais, sous aucune circonstance, servir à entraîner ou améliorer le modèle de l'entreprise qui fournit l'IA.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "order",
+    "category": "D2 - Anatomie d'un bon prompt",
+    "topic": "Boutique de vêtements - prompt pour campagne Instagram",
+    "scenario": "La fondatrice d'une petite boutique de vêtements éthiques veut utiliser une IA générative pour créer la légende d'un post Instagram annonçant sa nouvelle collection 'Automne Responsable'. Elle a appris en formation que tout bon prompt suit une structure logique en 4 éléments : Rôle, Tâche, Contexte, Format. Elle prépare son prompt phrase par phrase mais les a notées dans le désordre sur un brouillon.",
+    "task": "Remettez dans l'ordre logique (Rôle → Tâche → Contexte → Format) les 4 phrases du brouillon pour constituer un prompt efficace.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "\"Présente la légende sous forme de 3 courtes phrases avec 2 émojis et 3 hashtags pertinents à la fin.\""
+      },
+      {
+        "id": "s2",
+        "text": "\"Tu es un community manager spécialisé dans la mode éthique et durable.\""
+      },
+      {
+        "id": "s3",
+        "text": "\"Notre marque cible des femmes de 25-40 ans soucieuses de l'environnement, le ton doit être inspirant mais pas culpabilisant.\""
+      },
+      {
+        "id": "s4",
+        "text": "\"Rédige une légende Instagram pour annoncer le lancement de notre collection 'Automne Responsable' en matières recyclées.\""
+      }
+    ],
+    "correctOrder": [
+      "s2",
+      "s4",
+      "s3",
+      "s1"
+    ],
+    "userOrder": [
+      "s1",
+      "s3",
+      "s2",
+      "s4"
+    ]
+  },
+  {
+    "type": "mcq",
+    "category": "D2 - 3 usages texte fondamentaux",
+    "topic": "Cabinet de sécurité informatique - rapport client",
+    "multi": false,
+    "scenario": "Un analyste en cybersécurité travaillant pour un cabinet de conseil vient de terminer un audit de sécurité de 40 pages pour un client e-commerce. Avant la réunion de restitution prévue dans 30 minutes, il doit transmettre à la directrice commerciale, qui n'a pas le temps de tout lire, l'essentiel du rapport sous une forme exploitable immédiatement.",
+    "task": "Parmi les 3 usages texte fondamentaux vus en formation (Collecte d'informations, Résumé, Création & Idéation), lequel correspond le mieux au prompt : 'Voici mon rapport d'audit de 40 pages [document joint]. Résume les 5 vulnérabilités les plus critiques en 5 points clés compréhensibles par un public non technique.' ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Collecte d'informations, car l'IA va chercher de nouvelles informations sur les vulnérabilités.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "Résumé, car l'IA condense un texte long existant en points essentiels.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Création & Idéation, car l'IA génère un contenu totalement nouveau et original.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Aucun de ces usages, car l'IA ne peut pas traiter de documents fournis par l'utilisateur.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "D2 - 6 façons de transformer du contenu",
+    "topic": "École primaire - différenciation pédagogique et réseaux",
+    "scenario": "Une enseignante de CM2 a rédigé un texte explicatif sur le cycle de l'eau pour sa classe. Elle souhaite l'utiliser de plusieurs façons différentes avec l'IA générative : pour ses élèves les plus jeunes, pour publier un résumé visuel sur la page Facebook de l'école, pour vérifier l'orthographe avant impression, et pour le proposer aussi en arabe aux parents d'élèves arabophones.",
+    "task": "Associez chaque besoin de l'enseignante à la technique de transformation de contenu correspondante (parmi les 6 vues en formation).",
+    "leftLabel": "Techniques de transformation",
+    "rightLabel": "Besoins de l'enseignante",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Personnalisation"
+      },
+      {
+        "id": "h2",
+        "text": "Visualisation"
+      },
+      {
+        "id": "h3",
+        "text": "Correction/Relecture"
+      },
+      {
+        "id": "h4",
+        "text": "Traduction"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "\"Réécris ce texte sur le cycle de l'eau pour des élèves de CE1 avec un vocabulaire plus simple.\"",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "\"Génère un schéma/graphique illustrant les étapes du cycle de l'eau pour la page Facebook de l'école.\"",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "\"Corrige la grammaire et améliore le style de ce texte avant impression pour les parents.\"",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "\"Traduis ce texte en arabe pour les parents d'élèves arabophones.\"",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "tf",
+    "category": "D2 - Prompts pour les images",
+    "topic": "Marque de baskets - campagne visuelle Instagram",
+    "scenario": "Le service marketing d'une marque de baskets de running prépare une campagne Instagram avec des visuels générés par IA : des photos de produits sur fond uni, des illustrations façon aquarelle pour une story 'artistique', des modifications de photos existantes (ajout d'un logo) et des descriptions automatiques d'images pour l'accessibilité (texte alternatif).",
+    "task": "Pour chaque affirmation sur les bonnes pratiques de prompts image vues en formation, indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Pour produire une image, il faut décrire le sujet, le style, les couleurs, le contexte et l'angle, en ayant toujours un objectif précis.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Transformer une photo produit en aquarelle pour une story relève de l'exploration d'idées artistiques.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Ajouter un logo sur une photo existante relève de la 'transformation d'image' et non de la 'production d'image' from scratch.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Demander à l'IA de décrire le contenu d'une image pour générer un texte alternatif est utile pour l'accessibilité.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Toute image générée par une IA est automatiquement libre de droits et peut être utilisée commercialement sans vérification.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D2 - Prompts vidéo",
+    "topic": "Influenceur fitness - vidéo TikTok/Instagram Reels",
+    "multi": true,
+    "scenario": "Un influenceur fitness veut créer une vidéo courte pour Instagram Reels présentant son nouveau programme d'entraînement. Il a une seule photo de lui en posture de squat et souhaite obtenir une vidéo dynamique avec animation, sous-titres automatiques pour les muets de son téléphone, et une voix off générée lisant son script de présentation.",
+    "task": "Cochez toutes les fonctionnalités vidéo IA, parmi les 7 vues en formation, qui correspondent aux besoins de l'influenceur.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Ajouter du mouvement (animer l'image fixe du squat avec un effet de zoom/balancement).",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Sous-titres automatiques (générer et personnaliser les sous-titres de la vidéo).",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Avatar lisant un script (présentateur virtuel qui lit le texte de présentation).",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Colorisation (ajouter de la couleur à une vidéo noir et blanc ancienne).",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "order",
+    "category": "D3 - 4 leviers d'amélioration d'un prompt",
+    "topic": "Pharmacie en ligne - lettre type pour clients",
+    "scenario": "Le responsable d'une pharmacie en ligne demande à l'IA de rédiger une lettre type expliquant à ses clients comment bien conserver leurs médicaments en été. Sa première version de prompt était : 'Rédige une lettre.' Il l'améliore progressivement en ajoutant des éléments selon les 4 leviers vus en formation (Contenu, Style, Persona, Contexte).",
+    "task": "Remettez dans l'ordre dans lequel ces 4 ajouts ont été faits, du PROMPT LE MOINS DÉTAILLÉ au PROMPT LE PLUS COMPLET (chaque étape ajoute un élément au prompt précédent).",
+    "items": [
+      {
+        "id": "s1",
+        "text": "\"Rédige une lettre. Précise qu'elle porte sur la CONSERVATION DES MÉDICAMENTS EN ÉTÉ (température, humidité, lumière), pas juste 'la santé' en général.\" (ajout du Contenu)"
+      },
+      {
+        "id": "s2",
+        "text": "\"Rédige une lettre.\" (prompt initial, trop vague)"
+      },
+      {
+        "id": "s3",
+        "text": "\"... Réponds comme un pharmacien bienveillant et pédagogue, qui s'adresse à ses clients sans les inquiéter.\" (ajout de la Persona)"
+      },
+      {
+        "id": "s4",
+        "text": "\"... destinée aux 5000 clients de notre pharmacie en ligne, dont une grande partie de personnes âgées, à envoyer par e-mail en juillet.\" (ajout du Contexte)"
+      }
+    ],
+    "correctOrder": [
+      "s2",
+      "s1",
+      "s3",
+      "s4"
+    ],
+    "userOrder": [
+      "s4",
+      "s2",
+      "s1",
+      "s3"
+    ]
+  },
+  {
+    "type": "drag",
+    "category": "D3 - 5 types d'entrées supplémentaires",
+    "topic": "Restaurant - automatisation des communications",
+    "scenario": "Le gérant d'un restaurant veut utiliser l'IA pour automatiser plusieurs tâches de communication : envoyer des e-mails de remerciement personnalisés après chaque réservation, traduire son menu pour les touristes en respectant un lexique précis ('plat du jour' = 'daily special', pas 'today's plate'), générer des réponses aux avis Google dans le même style que ses 3 meilleures réponses passées, et continuer à affiner une affiche déjà générée lors d'un échange précédent.",
+    "task": "Associez chaque besoin du gérant au type d'entrée supplémentaire correspondant (parmi les 5 vus en formation).",
+    "leftLabel": "Types d'entrées supplémentaires",
+    "rightLabel": "Besoins du gérant",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Modèle / Template"
+      },
+      {
+        "id": "h2",
+        "text": "Glossaire pour traductions"
+      },
+      {
+        "id": "h3",
+        "text": "Exemples (Few-Shot)"
+      },
+      {
+        "id": "h4",
+        "text": "Échange précédent"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "\"Crée d'abord un modèle d'e-mail de remerciement avec des variables (nom, date), puis génère plusieurs versions personnalisées.\"",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "\"Traduis le menu en anglais, en respectant cette liste de termes précis : 'plat du jour' = 'daily special'...\"",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "\"Voici mes 3 meilleures réponses aux avis Google [exemples joints]. Rédige une réponse dans le même style pour ce nouvel avis.\"",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "\"En reprenant l'affiche que tu as générée plus haut dans notre conversation, change uniquement la couleur du fond.\"",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D3 - 6 techniques de prompting avancées",
+    "topic": "Service après-vente électronique - analyse de sentiments",
+    "multi": false,
+    "scenario": "Un agent du service après-vente d'une enseigne d'électroménager doit analyser un message client ambigu reçu via Instagram : 'Le produit est arrivé... enfin, après 3 semaines.' Avant de demander à l'IA d'analyser ce message précis, l'agent fournit d'abord deux exemples déjà classifiés : 'Service impeccable, livraison rapide !' → Positif, et 'Colis cassé, aucune réponse du SAV.' → Négatif. Puis il demande : 'Analyse ce nouveau message client de la même façon.'",
+    "task": "Quelle technique de prompting avancée, parmi les 6 vues en formation, l'agent vient-il d'utiliser ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Zero-Shot Prompting, car aucun contexte n'a été donné.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "Few-Shot Prompting, car des exemples classifiés ont été fournis avant la demande.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Self-Consistency, car la même question a été posée plusieurs fois.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Prompt Chaining, car la réponse précédente sert de base à une nouvelle question.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D3 - 6 techniques de prompting avancées",
+    "topic": "Agence de voyage - planification chaînée",
+    "scenario": "Une agence de voyage utilise l'IA générative pour planifier des circuits sur mesure. Pour un client souhaitant visiter la Tunisie en 7 jours, l'agent procède en plusieurs étapes : il demande d'abord 'Quelles sont les 5 régions touristiques majeures de la Tunisie ?', puis, à partir de cette réponse, demande 'Pour chacune de ces 5 régions, propose 1 activité incontournable adaptée à une famille avec enfants.' Ensuite, pour un calcul de budget complexe, il pose 3 fois la même question sur le coût total estimé du circuit et compare les 3 réponses obtenues. Enfin, pour un itinéraire jour par jour, il demande explicitement à l'IA de montrer son raisonnement étape par étape.",
+    "task": "Pour chaque description, indiquez si la technique de prompting nommée correspond bien à ce qui est décrit (Vrai) ou non (Faux).",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "La séquence 'régions majeures' puis 'activités par région à partir de cette liste' est un exemple de Prompt Chaining (questions enchaînées basées sur les réponses précédentes).",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Poser 3 fois la même question sur le budget et comparer les réponses correspond à la technique Self-Consistency.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Demander à l'IA de montrer son raisonnement étape par étape pour l'itinéraire correspond au Chain-of-Thought prompting.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "La séquence 'régions majeures' puis 'activités par région' est un exemple de Generate Knowledge prompting et NON de Prompt Chaining, car ce sont deux techniques strictement identiques et interchangeables.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Le Zero-Shot prompting consiste à fournir plusieurs exemples avant la demande principale.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "tf",
+    "category": "D3 - Vérifier l'exactitude",
+    "topic": "Cabinet comptable - vérification des données",
+    "scenario": "Dans un cabinet comptable, un assistant junior utilise l'IA générative pour préparer un dossier client. Il demande à l'IA : (1) d'expliquer le principe général de l'amortissement comptable (concept stable et historique), (2) de lui indiquer le taux de TVA actuellement en vigueur ce mois-ci dans le pays du client, et (3) de recalculer la somme de 47 lignes de dépenses issues d'un tableau qu'il lui a fourni.",
+    "task": "Selon le tableau de fiabilité de l'IA vu en formation (données historiques / actuelles / numériques), indiquez si chaque affirmation est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Pour le concept général de l'amortissement comptable (donnée historique/stable), la fiabilité de l'IA est généralement jugée 'Moyenne', donc une vérification dans un manuel ou une encyclopédie reste recommandée.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Pour connaître le taux de TVA actuellement en vigueur (donnée actuelle), la fiabilité de l'IA seule est jugée 'Faible', il faut privilégier une source officielle récente.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Pour le recalcul de la somme de 47 lignes de dépenses (donnée numérique), la fiabilité est jugée 'Variable' : il est recommandé de vérifier les calculs manuellement.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "La règle d'or vue en formation est : on peut enseigner ou transmettre une information générée par l'IA sans la vérifier, tant qu'elle 'semble' correcte.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Un LLM plus grand (plus de paramètres) garantit automatiquement une fiabilité de 100% sur les données actuelles comme les taux de TVA.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D4 - Biais dans l'IA",
+    "topic": "Cabinet de recrutement - annonces d'emploi",
+    "multi": true,
+    "scenario": "Un cabinet de recrutement utilise l'IA générative pour rédiger des annonces d'emploi et générer des visuels d'illustration pour ses publications LinkedIn et Instagram. Lors d'une relecture, l'équipe RH remarque que pour une offre de poste 'infirmier(ère)', l'IA a généré une illustration représentant uniquement une femme, et pour une offre 'développeur logiciel senior', l'IA a généré une illustration représentant uniquement un homme d'âge moyen en costume occidental. De plus, le chatbot de présélection vocale ne reconnaît correctement que les candidats parlant avec un accent 'standard'.",
+    "task": "Cochez tous les types de biais (parmi Genre, Culture, Langue, Âge) illustrés par cette situation, et les bonnes pratiques correctes pour les atténuer, selon la formation.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "L'illustration genrée pour 'infirmier(ère)' et 'développeur senior' illustre un biais de genre, qui peut être atténué en précisant la diversité de genre souhaitée dans le prompt.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "L'illustration d'un homme en costume occidental pour 'leader' illustre un biais de culture, qui peut être atténué en précisant la diversité culturelle souhaitée.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Le chatbot vocal qui ne reconnaît que l'accent 'standard' illustre un biais de langue, qui peut être atténué en testant l'outil avec différents accents.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Ces biais n'existent pas réellement dans les outils d'IA générative actuels et sont uniquement des légendes urbaines sans fondement.",
+        "correct": false
+      },
+      {
+        "id": "o5",
+        "text": "L'IA crée elle-même des biais totalement nouveaux indépendamment de ses données d'entraînement ; les données n'ont aucune influence.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D4 - Propriété intellectuelle & PII",
+    "topic": "Cabinet d'avocats - confidentialité des dossiers",
+    "scenario": "Un cabinet d'avocats commence à utiliser un outil d'IA générative grand public (gratuit, en ligne) pour accélérer la rédaction de documents. Un stagiaire copie-colle un extrait d'un contrat client réel (avec noms, montants et clauses confidentielles) dans l'outil pour obtenir une reformulation plus claire. Plus tard, un autre collaborateur génère une image avec l'IA pour illustrer une présentation client et l'utilise directement sans vérifier les conditions d'utilisation de l'outil. Un troisième collaborateur rend un mémo entièrement rédigé par l'IA à son responsable en le présentant comme son propre travail, sans le signaler.",
+    "task": "Pour chaque affirmation, indiquez si elle est Vraie ou Fausse selon les principes d'éthique et de droit vus en formation.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Copier-coller un extrait de contrat client confidentiel dans un outil d'IA générative grand public expose à un risque de confidentialité des données.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Une image générée par IA est automatiquement libre de droits et peut être utilisée commercialement sans vérifier les conditions d'utilisation de l'outil.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Présenter un mémo entièrement rédigé par l'IA comme son propre travail sans le signaler peut être considéré comme un manque de transparence/honnêteté intellectuelle, l'équivalent d'une fraude dans un contexte scolaire.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Anonymiser les données (par exemple 'Client A' au lieu du vrai nom) avant de les soumettre à l'IA est une bonne pratique recommandée.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Les LLM n'ont jamais été entraînés sur des contenus protégés par le droit d'auteur, donc il n'existe aucun risque de violation de propriété intellectuelle lié à leur usage.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D4 - Risques et impacts sociétaux",
+    "topic": "Influenceuse e-commerce - deepfake et cyberharcèlement",
+    "multi": true,
+    "scenario": "Une influenceuse e-commerce découvre qu'une vidéo générée par IA circule sur les réseaux sociaux : on y voit son visage, modifié de façon réaliste, prononcer des propos qu'elle n'a jamais tenus, dans le but de discréditer sa marque. Dans le même temps, son équipe utilise l'IA générative pour traduire automatiquement ses publications dans plusieurs langues afin d'élargir son audience internationale, et pour générer des descriptions d'images pour les utilisateurs malvoyants (accessibilité).",
+    "task": "Cochez toutes les affirmations correctes concernant les risques et impacts de l'IA générative sur la société, selon la formation.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "La vidéo modifiée de l'influenceuse est un exemple de deepfake : un contenu falsifié usurpant une identité réelle, qui constitue un risque sérieux.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "La traduction automatique des publications pour élargir l'audience est un exemple d'impact positif : communication malgré les barrières linguistiques.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "La génération de descriptions d'images pour les malvoyants illustre l'amélioration de l'accessibilité, un impact positif de l'IA.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Les deepfakes ne représentent aucun risque tant que la personne visée n'a pas perdu d'argent directement.",
+        "correct": false
+      },
+      {
+        "id": "o5",
+        "text": "L'IA générative ne peut, par nature, jamais être utilisée pour du cyberharcèlement ou la diffusion de contenu haineux.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "order",
+    "category": "D4 - 10 règles d'or pour les enseignants (transposées)",
+    "topic": "Coach fitness en ligne - bonnes pratiques de contenu",
+    "scenario": "Une coach fitness en ligne veut publier un programme nutritionnel généré par IA sur sa page Instagram, destiné à ses 50 000 abonnés. Avant publication, elle suit une démarche en plusieurs étapes inspirée des règles d'or vues en formation : elle écrit un prompt précisant son rôle de coach et le contexte (public débutant, objectif perte de poids modérée), elle génère une première version, elle vérifie les recommandations caloriques avec une source nutritionnelle fiable, elle ajuste le prompt pour préciser la diversité des morphologies représentées dans les visuels, et enfin elle indique en story que le contenu a été élaboré avec l'aide de l'IA puis validé par elle.",
+    "task": "Remettez ces 5 étapes dans un ordre logique cohérent, de la première à la dernière, selon le processus décrit.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Écrire un prompt précisant son rôle (coach) et le contexte (public débutant, objectif perte de poids modérée)."
+      },
+      {
+        "id": "s2",
+        "text": "Générer une première version du programme nutritionnel avec l'IA."
+      },
+      {
+        "id": "s3",
+        "text": "Vérifier les recommandations caloriques avec une source nutritionnelle fiable (esprit critique / vérification)."
+      },
+      {
+        "id": "s4",
+        "text": "Ajuster le prompt pour préciser la diversité des morphologies représentées dans les visuels (diversité consciente)."
+      },
+      {
+        "id": "s5",
+        "text": "Publier en indiquant que le contenu a été élaboré avec l'aide de l'IA puis validé (transparence)."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s3",
+      "s1",
+      "s5",
+      "s2",
+      "s4"
+    ]
+  },
+  {
+    "type": "drag",
+    "category": "D2 - Anatomie du prompt (jeu de données)",
+    "topic": "Plateforme immobilière - en-têtes et invites IA",
+    "scenario": "Un spécialiste de l'analyse immobilière dispose d'un vaste ensemble de données sur le logement dans des maisons construites avant 2020. Chaque maison est située au centre-ville, en banlieue ou dans une zone urbaine, et possède un identifiant, un type d'emplacement, un prix, un nombre de chambres, un nombre de salles de bain, une surface, une année de construction et un type de quartier (Urbain ou Suburbain). Le chercheur souhaite utiliser une IA générative pour effectuer plusieurs tâches afin d'identifier les en-têtes de table requis pour chaque invite.",
+    "task": "Déplacez chaque en-tête de tableau vers la liste de gauche jusqu'à l'invite correspondante à droite afin de vérifier l'effet visé par chaque invite.",
+    "leftLabel": "En-têtes de table",
+    "rightLabel": "Invites",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Type de construction, prix, surface, emplacement"
+      },
+      {
+        "id": "h2",
+        "text": "Chambres, salles de bain, surface en pieds carrés, emplacement"
+      },
+      {
+        "id": "h3",
+        "text": "Type d'emplacement, prix, surface, zone du quartier"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Identifie la propriété la plus récente dans chaque type de quartier :",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Détermine la corrélation entre la taille, le nombre de pièces et l'emplacement de la propriété :",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Trouve le prix moyen pour chaque type d'emplacement :",
+        "answer": "h3"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D1 - Modèles génératifs : Diffusion",
+    "topic": "Marque de cosmétiques - création visuelle",
+    "multi": false,
+    "scenario": "Le service créatif d'une marque de cosmétiques bio souhaite générer une série de visuels publicitaires photoréalistes de leurs produits posés sur un fond naturel (feuilles, eau) pour leur campagne Instagram 'Printemps 2026'. Le processus technique sous-jacent du modèle d'IA consiste à partir d'une image totalement bruitée (statique aléatoire), puis à retirer progressivement ce bruit étape par étape jusqu'à obtenir une image nette et cohérente.",
+    "task": "Quel type de modèle génératif, vu en formation, correspond à ce processus de 'débruitage inverse' (reverse denoising) ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Un modèle Transformer, car il prédit le token suivant dans une séquence.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "Un GAN, car deux réseaux sont en compétition.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Un modèle de Diffusion, qui ajoute du bruit à une image puis le retire progressivement (forward diffusion / reverse denoising).",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Un VAE, car il compresse puis reconstruit les données.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D1 - Choisir le bon outil d'IA",
+    "topic": "PME de services - choix d'outils IA",
+    "scenario": "Une PME de services administratifs évalue plusieurs outils d'IA pour différents besoins : intégrer l'IA directement dans Word et Excel pour générer des rapports, créer rapidement des visuels pour les réseaux sociaux et le marketing, garantir un haut niveau de sécurité et d'éthique pour traiter des documents sensibles, et générer des images strictement à partir de descriptions textuelles pour illustrer un blog.",
+    "task": "Pour chaque affirmation associant un outil à sa spécialité (selon le tableau 'Choisir le bon outil d'IA' vu en formation), indiquez si elle est Vraie ou Fausse.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Microsoft Copilot est l'outil le plus adapté pour une intégration directe dans Word, Excel et Teams.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Canva est présenté comme spécialisé dans la construction de modèles d'IA personnalisés (Azure AI Foundry est plus adapté à cela).",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Claude est positionné, selon le tableau vu en formation, comme un outil donnant la priorité à la sécurité et à l'éthique.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Stable Diffusion est présenté comme spécialisé dans la génération de texte vers image uniquement.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Google Gemini est présenté comme un outil purement texte, sans capacité multimodale (image/audio).",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D2 - Anatomie d'un prompt efficace",
+    "topic": "Salle de sport - prompt complet pour programme",
+    "multi": false,
+    "scenario": "Un coach sportif rédige le prompt suivant pour l'IA : 'Tu es un coach personnel certifié spécialisé en remise en forme pour débutants. Crée un programme d'entraînement de 4 semaines pour une personne sédentaire de 35 ans souhaitant perdre du poids, avec accès uniquement à des poids légers à la maison, 3 séances de 30 minutes par semaine. Présente le résultat sous forme de tableau hebdomadaire avec exercices, séries, répétitions et temps de repos.'",
+    "task": "Ce prompt contient les 4 éléments de l'anatomie d'un prompt efficace vus en formation. Lequel des éléments suivants correspond à la phrase 'Présente le résultat sous forme de tableau hebdomadaire avec exercices, séries, répétitions et temps de repos' ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Le Rôle.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "La Tâche.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Le Contexte.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Le Format.",
+        "correct": true
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D1 - LLM : caractéristiques générales",
+    "topic": "Cabinet juridique - utilisation d'un chatbot IA",
+    "scenario": "Dans un cabinet juridique, les associés discutent de l'usage d'un grand modèle de langage (LLM) pour préparer des notes de synthèse sur la jurisprudence. Plusieurs affirmations circulent sur le fonctionnement réel des LLM, issues de la formation suivie récemment.",
+    "task": "Pour chaque affirmation sur les LLM, indiquez si elle est Vraie ou Fausse selon le contenu de la formation.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Un LLM est entraîné sur des milliards de pages textuelles et prédit statistiquement le mot (token) le plus probable.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Un LLM possède une date de coupure (knowledge cutoff) : il ne connaît pas les événements survenus après cette date sans recherche externe.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Un LLM contenant davantage de paramètres (par exemple 2000 milliards contre 500 milliards) est systématiquement et dans tous les cas un meilleur modèle.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "Un LLM peut refléter des opinions et points de vue humains présents dans ses données d'entraînement.",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Tous les LLM (ChatGPT, Claude, Gemini, Llama) sont entraînés exactement de la même façon, avec les mêmes priorités.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D4 - Données personnelles (PII)",
+    "topic": "Application de fitness - confidentialité des données utilisateurs",
+    "multi": true,
+    "scenario": "Une application de coaching sportif utilise l'IA générative pour personnaliser les messages de motivation envoyés aux utilisateurs. Le développeur prépare le prompt qui sera envoyé automatiquement à l'IA pour chaque utilisateur, et doit décider quelles informations inclure ou exclure du prompt, sachant que ces données passent par un service tiers externe.",
+    "task": "Cochez toutes les informations qui, selon les principes de protection des données (PII) vus en formation, NE DEVRAIENT PAS être transmises telles quelles (sans anonymisation) à un outil d'IA générative externe.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Le nom complet et l'adresse e-mail de l'utilisateur.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Les antécédents médicaux personnels de l'utilisateur (ex: blessure au genou, traitement en cours).",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Le niveau général anonymisé de l'utilisateur ('Utilisateur A : niveau débutant, objectif cardio').",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Le numéro de carte bancaire utilisé pour l'abonnement.",
+        "correct": true
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D1 - Modèles génératifs (récap multimodal)",
+    "topic": "Application de retouche photo - fonctionnalités IA",
+    "scenario": "Une application mobile de retouche photo grand public intègre plusieurs fonctionnalités IA : un mode qui décrit automatiquement le contenu d'une photo prise par l'utilisateur (objets, lieu, ambiance), un mode qui génère une image entièrement nouvelle à partir d'une description textuelle, et un mode qui détecte si une photo médicale envoyée présente une anomalie par rapport à des images normales de référence (utilisé dans une version professionnelle pour cliniques).",
+    "task": "Pour chaque affirmation, indiquez si elle est Vraie ou Fausse selon les catégories de modèles génératifs vues en formation.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Le mode qui décrit automatiquement le contenu d'une photo (objets, lieu, ambiance) correspond à l'usage 'Décrire / Analyser / Répondre à des questions sur une image' d'un LLM multimodal basé sur l'architecture Transformer.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Le mode qui génère une image entièrement nouvelle à partir d'une description textuelle relève typiquement d'un modèle de Diffusion.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Le mode de détection d'anomalies sur des images médicales par rapport à des références normales correspond à l'usage typique d'un VAE (auto-encodeur).",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Les modèles de Diffusion, GAN et VAE modélisent tous le langage comme une séquence de mots, exactement comme les Transformers.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Un GAN fonctionne avec deux réseaux : l'un génère du contenu, l'autre le critique et le corrige.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D4 - Éthique : transparence et fraude",
+    "topic": "Université - rédaction de mémoire avec IA",
+    "multi": false,
+    "scenario": "Un étudiant en master utilise une IA générative pour l'aider à structurer son mémoire : il lui demande de proposer un plan, de reformuler certains paragraphes qu'il a lui-même écrits pour améliorer la fluidité, et de vérifier la cohérence de sa bibliographie. Il indique dans ses remerciements avoir utilisé un assistant IA pour la relecture et la structuration, et précise que toutes les analyses et conclusions sont de sa propre rédaction et ont été vérifiées par lui.",
+    "task": "Selon les principes d'éthique et de transparence vus en formation, cette situation correspond-elle à un usage approprié de l'IA ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Non, car toute utilisation de l'IA dans un travail académique constitue automatiquement une fraude, quelle que soit la transparence.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "Oui, car l'étudiant a utilisé l'IA pour l'assistance (structuration, relecture) tout en restant l'auteur des analyses, et a été transparent sur cet usage.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Non, car il aurait dû demander à l'IA de rédiger entièrement les conclusions à sa place pour gagner du temps.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Oui, mais uniquement parce que personne ne vérifiera jamais l'utilisation de l'IA dans les mémoires universitaires.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "D2 - Prompts image et vidéo (outils)",
+    "topic": "Studio créatif - association outils/usages",
+    "scenario": "Un studio créatif freelance reçoit plusieurs demandes de clients différents : un client veut transformer la photo de son local commercial en illustration façon aquarelle pour une affiche ; un autre veut un chatbot capable de décrire le contenu de photos pour son catalogue (accessibilité) ; un troisième veut générer une vidéo complète à partir d'un script textuel ; et un dernier veut ajouter un élément (un logo) sur une photo existante.",
+    "task": "Associez chaque besoin client au type d'outil ou de fonctionnalité IA correspondant, selon les tableaux 'Prompts pour les images' et 'Prompts pour les vidéos' vus en formation.",
+    "leftLabel": "Types de fonctionnalités IA",
+    "rightLabel": "Demandes clients",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Explorer idées artistiques (ex: Adobe Firefly, Gemini)"
+      },
+      {
+        "id": "h2",
+        "text": "Décrire le contenu (ex: ChatGPT, Claude, Gemini)"
+      },
+      {
+        "id": "h3",
+        "text": "Génération vidéo depuis texte (ex: Sora, Runway)"
+      },
+      {
+        "id": "h4",
+        "text": "Transformer une image (ex: Microsoft Copilot, DALL·E)"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Transformer la photo du local commercial en illustration aquarelle pour une affiche.",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Un chatbot qui décrit le contenu des photos du catalogue pour l'accessibilité.",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "Générer une vidéo complète à partir d'un script textuel.",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Ajouter un logo sur une photo existante du produit.",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D1 - IA Générative vs Moteur de recherche (synthèse)",
+    "topic": "Blogueuse mode - rédaction d'article",
+    "multi": false,
+    "scenario": "Une blogueuse mode tape dans son outil d'IA générative : 'Montre-moi les dernières tendances boursières du secteur du luxe cette semaine.' Elle obtient une réponse qui semble plausible mais date de plusieurs mois.",
+    "task": "Selon la règle pratique vue en formation, quelle est la meilleure explication de ce problème et la bonne pratique à adopter ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "L'IA générative a des données limitées à une date de coupure et n'est pas idéale pour des données fraîches en temps réel ; un moteur de recherche est plus adapté pour les tendances boursières actuelles.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "L'IA générative est toujours plus fiable qu'un moteur de recherche pour les données financières en temps réel, le problème vient d'un bug ponctuel.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Il faut reformuler la question en demandant à l'IA de 'halluciner moins', ce qui résoudra le problème de fraîcheur des données.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Les moteurs de recherche ne renvoient que des listes de liens et ne peuvent donc jamais aider sur ce type de question.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D4 - Guardrails et standards",
+    "topic": "Entreprise multinationale - politiques IA différentes",
+    "scenario": "Une entreprise multinationale utilise simultanément plusieurs outils d'IA générative pour différentes filiales : l'un est configuré avec des filtres de contenu très stricts pour le service juridique, un autre avec des filtres plus permissifs pour le service créatif, car chaque fournisseur d'IA applique ses propres règles ('guardrails'). Le service conformité s'interroge sur la cohérence de cette approche.",
+    "task": "Pour chaque affirmation, indiquez si elle est Vraie ou Fausse selon le contenu de la formation sur les limites de l'IA ('Aucun standard').",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Selon la formation, chaque entreprise fournissant un outil d'IA fixe ses propres règles ('Aucun standard'), donc il est normal d'observer des différences de filtrage entre outils.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Les guardrails (filtres de sécurité) appliqués par les outils d'IA peuvent eux-mêmes introduire de nouveaux biais, selon la formation.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Il existe un standard international unique, obligatoire et identique pour tous les fournisseurs d'IA générative, qui garantit des règles de filtrage parfaitement identiques.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "Le fait qu'un outil ait des filtres plus stricts qu'un autre est nécessairement le signe d'un bug technique grave.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "L'absence de standard universel signifie que l'entreprise doit elle-même définir ses propres règles internes (charte d'utilisation) pour encadrer l'usage de l'IA.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D1 - Limites : hallucinations vs mésinformation",
+    "topic": "Site d'actualités locales - vérification des sources",
+    "multi": true,
+    "scenario": "Un rédacteur pour un site d'actualités locales demande à l'IA un résumé sur un événement récent. L'IA produit un texte fluide citant '3 témoins oculaires' et une 'déclaration officielle de la mairie datée d'hier', informations qui s'avèrent totalement inventées après vérification par le rédacteur. Par ailleurs, un autre article publié sur le site contient une erreur de date que le rédacteur humain a lui-même commise involontairement, sans intention de tromper.",
+    "task": "Cochez les affirmations correctes concernant la distinction entre Hallucination et Mésinformation/Désinformation vue en formation.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Le fait que l'IA invente des '3 témoins oculaires' et une 'déclaration officielle' avec une confiance absolue est un exemple d'hallucination.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "L'erreur de date commise involontairement par le rédacteur humain, sans intention de tromper, correspond davantage à la définition de 'mésinformation' (info fausse sans intention) qu'à de la 'désinformation'.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "La 'désinformation', selon la formation, désigne une diffusion d'information fausse de manière intentionnelle.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Une hallucination de l'IA est toujours signalée explicitement par l'IA elle-même avec un avertissement visible, donc elle est facile à repérer.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "order",
+    "category": "D3 - Reverse Prompting (process)",
+    "topic": "Boutique en ligne - création de fiches produits cohérentes",
+    "scenario": "La responsable e-commerce d'une boutique de chaussures veut que toutes ses nouvelles fiches produits aient exactement le même format que sa fiche 'best-seller' actuelle (qui contient : titre accrocheur, 3 points forts, description matériaux, conseil d'entretien). Elle applique le Reverse Prompting pour générer 50 nouvelles fiches dans ce même format.",
+    "task": "Remettez dans l'ordre logique les étapes de cette démarche de Reverse Prompting.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Identifier le résultat souhaité : le format exact de la fiche 'best-seller' actuelle (titre, 3 points forts, matériaux, entretien)."
+      },
+      {
+        "id": "s2",
+        "text": "Joindre cette fiche existante à l'IA comme exemple de référence dans le prompt."
+      },
+      {
+        "id": "s3",
+        "text": "Demander à l'IA de générer une nouvelle fiche dans ce même format pour chacun des 50 nouveaux produits."
+      },
+      {
+        "id": "s4",
+        "text": "Vérifier que chaque nouvelle fiche générée respecte bien le format et corriger les écarts si nécessaire."
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4"
+    ],
+    "userOrder": [
+      "s2",
+      "s4",
+      "s1",
+      "s3"
+    ]
+  },
+  {
+    "type": "tf",
+    "category": "D2 - Personnalisation et différenciation",
+    "topic": "Centre de formation continue - adaptation des supports",
+    "scenario": "Un centre de formation professionnelle continue produit un module sur la cybersécurité destiné à trois publics différents : des employés débutants sans connaissances techniques, des managers ayant besoin d'une vue stratégique, et des techniciens IT ayant besoin de détails techniques approfondis. Le formateur rédige un seul texte de base, puis utilise l'IA pour le décliner en trois versions adaptées en quelques minutes.",
+    "task": "Pour chaque affirmation, indiquez si elle est Vraie ou Fausse selon le concept de personnalisation vu en formation.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Décliner un même texte de base en trois versions adaptées (débutants, managers, techniciens) correspond à la 'personnalisation' = différenciation automatisée vue en formation.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "La personnalisation nécessite obligatoirement de réécrire chaque version manuellement à partir de zéro, sans aide de l'IA, pour être considérée comme valide.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Pour obtenir une version adaptée aux 'managers ayant besoin d'une vue stratégique', il est utile de préciser ce public cible explicitement dans le prompt (levier Contexte).",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Une fois les trois versions générées, il n'est plus nécessaire de vérifier l'exactitude technique des informations de cybersécurité, car la personnalisation garantit l'exactitude.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "La personnalisation est présentée en formation comme un usage utile uniquement dans le secteur scolaire, jamais en formation professionnelle continue.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D4 - Impact sociétal : emplois",
+    "topic": "Agence de communication - évolution des métiers",
+    "multi": true,
+    "scenario": "Dans une agence de communication, l'arrivée de l'IA générative a changé certaines tâches : la génération de premiers jets de visuels et de textes est désormais automatisée, ce qui a réduit le temps passé sur les tâches répétitives. En parallèle, l'agence a créé un nouveau poste de 'spécialiste en prompt engineering et supervision IA' chargé de vérifier la qualité, l'éthique et la cohérence de marque des contenus générés.",
+    "task": "Cochez toutes les affirmations correctes concernant l'impact de l'IA sur l'emploi, selon la formation (tableau 'Impacts sur la société' et conclusion 'L'enseignant à l'ère de l'IA' transposée à d'autres métiers).",
+    "options": [
+      {
+        "id": "o1",
+        "text": "L'automatisation de tâches répétitives par l'IA peut représenter une menace pour certains emplois traditionnels.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "L'IA peut aussi entraîner la création de nouveaux types d'emplois (ex: spécialiste prompt engineering et supervision IA).",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Selon la formation, l'IA peut automatiser des tâches mais ne peut pas remplacer la relation de confiance, la bienveillance et la lecture des émotions.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "La formation affirme que l'IA va remplacer tous les emplois créatifs dans les 5 prochaines années, sans exception.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "D4 - Risques vs Impacts positifs",
+    "topic": "Plateforme e-learning - cartographie risques/bénéfices",
+    "scenario": "Une plateforme e-learning qui propose des cours de fitness en ligne intègre massivement l'IA générative : génération automatique de sous-titres multilingues pour les vidéos de cours, génération de plans d'entraînement personnalisés selon le profil de l'utilisateur, détection automatique de plagiat dans les devoirs soumis par les apprenants-formateurs, et un risque identifié de deepfakes de formateurs célèbres utilisés sans autorisation pour promouvoir de faux cours.",
+    "task": "Classez chaque situation décrite dans la bonne catégorie : 'Impact positif' ou 'Risque à éviter', selon les tableaux vus en formation.",
+    "leftLabel": "Catégories",
+    "rightLabel": "Situations de la plateforme",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Impact positif"
+      },
+      {
+        "id": "h2",
+        "text": "Risque à éviter"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Génération automatique de sous-titres multilingues pour les vidéos (communication malgré barrières linguistiques).",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "Génération de plans d'entraînement personnalisés selon le profil utilisateur (apprentissage personnalisé adapté).",
+        "answer": "h1"
+      },
+      {
+        "id": "p3",
+        "label": "Risque de deepfakes de formateurs célèbres utilisés sans autorisation pour promouvoir de faux cours.",
+        "answer": "h2"
+      },
+      {
+        "id": "p4",
+        "label": "Risque de plagiat académique si un apprenant-formateur soumet un devoir entièrement généré par IA sans le signaler.",
+        "answer": "h2"
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "tf",
+    "category": "D3 - Few-shot et glossaire combinés",
+    "topic": "Entreprise d'export agroalimentaire - traduction de catalogue",
+    "scenario": "Une entreprise tunisienne d'export de produits agroalimentaires (huile d'olive, dattes) prépare un catalogue multilingue. Le responsable export fournit à l'IA un glossaire de termes techniques précis ('huile d'olive extra vierge' = 'extra virgin olive oil', pas 'extra pure'), ainsi que 2 exemples de descriptions déjà traduites et validées par leur partenaire commercial, avant de demander la traduction des 48 autres fiches produits.",
+    "task": "Pour chaque affirmation, indiquez si elle est Vraie ou Fausse selon les 5 types d'entrées supplémentaires vus en formation.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Fournir un glossaire de termes techniques précis pour la traduction est une bonne pratique qui évite les contresens.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Fournir 2 exemples de descriptions déjà traduites et validées avant de demander les 48 autres relève du Few-Shot prompting.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Combiner un glossaire ET des exemples few-shot dans le même prompt est interdit par les bonnes pratiques de prompt engineering.",
+        "answer": false
+      },
+      {
+        "id": "t4",
+        "text": "Une fois la traduction des 48 fiches obtenue, il est inutile de la relire car le glossaire garantit une traduction juridiquement et commercialement parfaite à 100%.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Si l'entreprise veut ensuite affiner uniquement la traduction de la fiche 'miel de thym' déjà générée, elle peut dire à l'IA 'reprends la traduction de la fiche miel de thym générée plus haut et ajuste le ton', ce qui relève du type d'entrée 'Échange précédent'.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D1 - Types d'IA (cas analytique)",
+    "topic": "Direction des ressources humaines - analyse du turnover",
+    "multi": false,
+    "scenario": "La DRH d'une entreprise de 500 salariés demande à un système d'analyse de données : 'Analyse les départs de salariés des 5 dernières années et explique les facteurs principaux qui expliquent pourquoi les salariés quittent l'entreprise (manque de progression, salaire, management...).' Le système ne se contente pas de calculer des moyennes : il cherche à comprendre le 'pourquoi' et le 'comment' du phénomène.",
+    "task": "Parmi les 5 types d'IA vus en formation, lequel correspond le mieux à cette demande de la DRH ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "IA Générative, car elle crée un nouveau rapport texte.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "IA Discriminative, car elle classe les salariés en catégories.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "IA Analytique, car elle tire des enseignements de données existantes pour comprendre/analyser le 'pourquoi' et le 'comment' du turnover.",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "IA Statistique, car elle se limite à des calculs de probabilités sans aucune explication.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "mcq",
+    "category": "D3 - Vérification : règle d'or",
+    "topic": "Influenceur santé - publication sur les compléments alimentaires",
+    "multi": false,
+    "scenario": "Un influenceur santé demande à l'IA générative de lui fournir des informations sur les bénéfices d'un nouveau complément alimentaire à la mode, afin de créer un post Instagram sponsorisé. L'IA fournit une réponse détaillée, avec des chiffres précis sur l'efficacité du produit, présentée de façon très assurée.",
+    "task": "Selon la 'règle d'or' et le tableau de fiabilité vus en formation, quelle est la bonne pratique avant de publier ce contenu ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Publier directement le contenu généré, car une IA générative ne fournit jamais d'informations fausses sur la santé.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "Ne jamais enseigner/diffuser une information générée par l'IA sans l'avoir vérifiée via une source fiable, surtout pour des données de santé sensibles et potentiellement actuelles.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Demander à l'IA de répéter 3 fois la même réponse suffit à garantir sa véracité scientifique.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Publier le contenu en supprimant simplement les chiffres précis, le reste étant automatiquement fiable.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D4 - Charte d'entreprise (synthèse)",
+    "topic": "Start-up tech - rédaction d'une charte IA interne",
+    "scenario": "Une start-up technologique de 30 employés rédige sa première charte d'utilisation de l'IA générative après qu'un employé a accidentellement partagé le code source propriétaire de l'entreprise avec un outil d'IA en ligne gratuit pour 'obtenir de l'aide au débogage'. La direction veut s'assurer que la charte couvre les bons principes.",
+    "task": "Pour chaque principe proposé pour la charte, indiquez s'il devrait y figurer comme bonne pratique obligatoire (Vrai) ou non (Faux), selon la formation.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Interdire le partage de code source propriétaire ou de données confidentielles avec des outils d'IA externes non validés par l'entreprise.",
+        "answer": true
+      },
+      {
+        "id": "t2",
+        "text": "Encourager les employés à toujours utiliser leur compte personnel gratuit pour des raisons de coût, même pour des données sensibles.",
+        "answer": false
+      },
+      {
+        "id": "t3",
+        "text": "Exiger une vérification systématique des informations critiques générées par l'IA avant leur diffusion externe.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Demander aux employés de signaler quand un livrable a été significativement assisté par l'IA (transparence).",
+        "answer": true
+      },
+      {
+        "id": "t5",
+        "text": "Permettre à chaque employé de décider seul, sans aucune règle commune, quelles données peuvent être partagées avec quel outil d'IA.",
+        "answer": false
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D1 - Limites : confidentialité",
+    "topic": "Cabinet de coaching personnel - confidentialité des séances",
+    "multi": true,
+    "scenario": "Un coach de développement personnel envisage d'utiliser un outil d'IA générative grand public pour résumer automatiquement les notes prises pendant ses séances avec ses clients (contenant des informations très personnelles : situation familiale, problèmes de santé mentale évoqués, objectifs de vie).",
+    "task": "Cochez toutes les bonnes pratiques recommandées selon la formation (limite 'Confidentialité' et règles de protection des données) avant d'adopter cet usage.",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Vérifier les conditions d'utilisation de l'outil concernant la conservation et l'usage des échanges pour l'entraînement du modèle.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Anonymiser les notes (remplacer les noms par des identifiants comme 'Client A') avant de les soumettre à l'outil.",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Privilégier, si possible, un outil validé par une politique de confidentialité adaptée au contexte professionnel sensible (ex: outils RGPD pour les institutions).",
+        "correct": true
+      },
+      {
+        "id": "o4",
+        "text": "Soumettre directement les notes complètes avec noms et détails médicaux, car les échanges avec une IA sont par défaut totalement confidentiels et jamais utilisés pour l'entraînement.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "order",
+    "category": "D3 - Construction d'un prompt complexe",
+    "topic": "Sécurité d'un site e-commerce - prompt d'analyse d'incident",
+    "scenario": "L'équipe sécurité d'un site e-commerce détecte une tentative de fraude par carte bancaire massive un samedi soir, pendant une promotion Instagram. L'analyste de garde doit rédiger un prompt structuré pour obtenir de l'IA un rapport exploitable rapidement par l'équipe technique et la direction.",
+    "task": "Remettez dans le bon ordre logique les 5 éléments du prompt que l'analyste doit construire.",
+    "items": [
+      {
+        "id": "s1",
+        "text": "Définir le rôle : 'Tu es un analyste en sécurité e-commerce spécialisé en fraude par carte bancaire.'"
+      },
+      {
+        "id": "s2",
+        "text": "Fournir le contexte factuel : nombre de transactions suspectes, montants, créneau horaire, lien avec la promotion Instagram en cours."
+      },
+      {
+        "id": "s3",
+        "text": "Demander explicitement l'analyse : 'Identifie les patterns suspects et estime le niveau de risque global.'"
+      },
+      {
+        "id": "s4",
+        "text": "Préciser le format de sortie : 'Rapport en 4 parties : résumé exécutif, patterns identifiés, niveau de risque, recommandations immédiates.'"
+      },
+      {
+        "id": "s5",
+        "text": "Ajouter les contraintes : 'Réponds en moins de 400 mots, en français, sans jargon technique excessif, pour un public incluant la direction non-technique.'"
+      }
+    ],
+    "correctOrder": [
+      "s1",
+      "s2",
+      "s3",
+      "s4",
+      "s5"
+    ],
+    "userOrder": [
+      "s5",
+      "s2",
+      "s1",
+      "s4",
+      "s3"
+    ]
+  },
+  {
+    "type": "mcq",
+    "category": "D4 - Biais : prompt corrigé",
+    "topic": "Marque de jouets - visuels publicitaires inclusifs",
+    "multi": false,
+    "scenario": "Une marque de jouets éducatifs demande à l'IA de générer des visuels d'enfants jouant avec leurs produits pour une campagne mondiale. Un premier essai de prompt ('Génère une image d'enfants heureux jouant avec ce jouet') produit systématiquement des images d'enfants d'une seule origine ethnique et d'un seul genre.",
+    "task": "Selon la formation sur les biais (genre, culture), quelle modification du prompt est la plus appropriée pour corriger ce problème ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Ne rien changer, car les biais des modèles d'IA ne peuvent jamais être atténués par le prompt.",
+        "correct": false
+      },
+      {
+        "id": "o2",
+        "text": "Préciser explicitement dans le prompt la diversité de genre et d'origine culturelle souhaitée (ex: 'enfants de différentes origines, filles et garçons').",
+        "correct": true
+      },
+      {
+        "id": "o3",
+        "text": "Demander à l'IA de générer l'image en noir et blanc, ce qui élimine automatiquement tout biais culturel ou de genre.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Changer uniquement le format de sortie (PNG au lieu de JPEG), ce qui résout les biais visuels.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "tf",
+    "category": "D1 - Récapitulatif global D1-D4",
+    "topic": "Quiz final - révision transversale",
+    "scenario": "À la fin de la formation, un groupe d'apprenants discute de plusieurs affirmations générales pour vérifier leur compréhension globale des 4 domaines (Méthodes, Prompts, Affinage, Éthique) avant de passer leur certification.",
+    "task": "Pour chaque affirmation de synthèse, indiquez si elle est Vraie ou Fausse selon l'ensemble de la formation.",
+    "statements": [
+      {
+        "id": "t1",
+        "text": "Une IA Discriminative génère de nouveaux contenus (texte, image, audio, vidéo), exactement comme une IA Générative.",
+        "answer": false
+      },
+      {
+        "id": "t2",
+        "text": "Spécifier le rôle, la tâche, le contexte et le format dans un prompt augmente généralement la pertinence de la réponse de l'IA.",
+        "answer": true
+      },
+      {
+        "id": "t3",
+        "text": "Le Chain-of-Thought prompting consiste à demander à l'IA de montrer son raisonnement étape par étape.",
+        "answer": true
+      },
+      {
+        "id": "t4",
+        "text": "Un contenu généré par IA est par défaut libre de droits et ne pose jamais de question de propriété intellectuelle.",
+        "answer": false
+      },
+      {
+        "id": "t5",
+        "text": "Selon la conclusion de la formation, l'IA peut automatiser des tâches mais ne remplace pas la relation de confiance, la bienveillance et la motivation humaine.",
+        "answer": true
+      }
+    ],
+    "userAnswers": {}
+  },
+  {
+    "type": "mcq",
+    "category": "D2 - Few-shot pour modération de commentaires",
+    "topic": "Marque Instagram - modération automatique des commentaires",
+    "multi": false,
+    "scenario": "Le community manager d'une marque de cosmétiques fournit à l'IA 3 exemples de commentaires Instagram déjà classés manuellement : 'Magnifique produit, je recommande !' → À garder ; 'Lien suspect en bio, achetez ici www.xxx-fake.com' → À supprimer (spam) ; 'Le packaging est joli mais la texture ne me convient pas.' → À garder. Il demande ensuite à l'IA de classer 200 nouveaux commentaires de la même façon.",
+    "task": "Quelle technique de prompting avancée le community manager utilise-t-il ici ?",
+    "options": [
+      {
+        "id": "o1",
+        "text": "Few-Shot Prompting : il fournit des exemples déjà classés avant de demander à l'IA de traiter de nouveaux cas selon le même modèle.",
+        "correct": true
+      },
+      {
+        "id": "o2",
+        "text": "Zero-Shot Prompting, car il n'a donné aucune information à l'IA.",
+        "correct": false
+      },
+      {
+        "id": "o3",
+        "text": "Reverse Prompting, car il part d'un résultat final pour en déduire la méthode.",
+        "correct": false
+      },
+      {
+        "id": "o4",
+        "text": "Self-Consistency, car il répète plusieurs fois la même question.",
+        "correct": false
+      }
+    ],
+    "userSelected": []
+  },
+  {
+    "type": "drag",
+    "category": "D1 - Récap modèles & outils",
+    "topic": "Direction informatique - cartographie des outils par créateur",
+    "scenario": "Le directeur informatique d'une entreprise prépare une cartographie des outils d'IA utilisés par les différents services : marketing (visuels), service client (chatbot), développement (assistant de code intégré à l'IDE), et direction générale (synthèses de documents sensibles nécessitant un haut niveau d'éthique et de sécurité).",
+    "task": "Associez chaque service/besoin à l'outil ou au créateur le plus pertinent selon les tableaux 'LLM' et 'Choisir le bon outil d'IA' vus en formation.",
+    "leftLabel": "Outils / Créateurs",
+    "rightLabel": "Services et besoins",
+    "headers": [
+      {
+        "id": "h1",
+        "text": "Adobe Firefly / Adobe Express (visuels, marketing)"
+      },
+      {
+        "id": "h2",
+        "text": "Claude (Anthropic) - sécurité & éthique en priorité"
+      },
+      {
+        "id": "h3",
+        "text": "Llama (Meta) - open source, recherche"
+      },
+      {
+        "id": "h4",
+        "text": "Google Gemini - multimodal, données Google"
+      }
+    ],
+    "prompts": [
+      {
+        "id": "p1",
+        "label": "Le service marketing veut générer des visuels et contenus pour les réseaux sociaux.",
+        "answer": "h1"
+      },
+      {
+        "id": "p2",
+        "label": "La direction générale veut synthétiser des documents sensibles avec un haut niveau de sécurité et d'éthique.",
+        "answer": "h2"
+      },
+      {
+        "id": "p3",
+        "label": "L'équipe R&D veut un modèle open source pour expérimenter et personnaliser librement.",
+        "answer": "h3"
+      },
+      {
+        "id": "p4",
+        "label": "Le service qui exploite déjà beaucoup de données Google (Workspace, recherche) veut un outil multimodal intégré.",
+        "answer": "h4"
+      }
+    ],
+    "userAnswers": {}
+  }
+];
+
+/* ===================== ENGINE ===================== */
+let cur=0;
+let secs=3000; // 50 minutes
+let submitted=new Array(Qs.length).fill(false);
+let scores=new Array(Qs.length).fill(null);
+let dragId=null, dragFrom=null;
+
+function pad(n){return n<10?"0"+n:n;}
+const timerEl=document.getElementById("timer");
+setInterval(()=>{
+  if(secs>0) secs--;
+  const m=Math.floor(secs/60), s=secs%60;
+  timerEl.textContent="00:"+pad(m)+":"+pad(s);
+  if(secs<=300) timerEl.classList.add("urgent");
+},1000);
+
+function buildSidebar(){
+  const list=document.getElementById("q-list");
+  list.innerHTML="";
+  const typeLabel={drag:"Glisser-déposer",order:"Ordonner",tf:"Vrai / Faux",mcq:"Choix multiple"};
+  Qs.forEach((q,i)=>{
+    const sc=scores[i];
+    let cls="q-item"+(i===cur?" active":"");
+    if(submitted[i]) cls+= sc===1?" done":sc>=0.5?" partial":" failed";
+    const el=document.createElement("div");
+    el.className=cls;
+    el.innerHTML=`<div class="q-num">${i+1}</div>
+      <div class="q-meta">
+        <div class="q-topic">${q.topic}</div>
+        <div class="q-type-badge">${typeLabel[q.type]}</div>
+      </div>`;
+    el.onclick=()=>{cur=i;render();window.scrollTo(0,0);};
+    list.appendChild(el);
+  });
+  const done=submitted.filter(Boolean).length;
+  const totalScore=scores.reduce((a,b)=>a+(b||0),0);
+  const pct=done>0?Math.round((totalScore/done)*100):null;
+  document.getElementById("sidebar-score").textContent=pct!==null?pct+"%":"—";
+  document.getElementById("progress-text").textContent=`Question ${cur+1} / ${Qs.length}`;
+}
+
+function render(){
+  buildSidebar();
+  const q=Qs[cur];
+  const panel=document.getElementById("question-panel");
+  if(q.type==="drag") renderDrag(q,panel);
+  else if(q.type==="order") renderOrder(q,panel);
+  else if(q.type==="mcq") renderMCQ(q,panel);
+  else renderTF(q,panel);
+}
+
+function badgeHtml(q){
+  const map={
+    drag:["badge-drag","↔ Glisser-déposer"],
+    order:["badge-order","↕ Ordonner"],
+    tf:["badge-tf","○ Vrai / Faux"],
+    mcq:["badge-mcq","☑ Choix multiple"]
+  };
+  const [cls,lbl]=map[q.type];
+  return `<span class="type-badge ${cls}">${lbl}</span>`;
+}
+
+function topHtml(q){
+  return `${badgeHtml(q)}
+  <div class="scenario-card">
+    <div class="scenario-label">Contexte · Question ${cur+1}/${Qs.length} · ${q.topic}</div>
+    <div class="scenario-text">${q.scenario}</div>
+  </div>
+  <div class="task-card">${q.task}</div>
+  <div class="credit-note">Remarque : vous recevrez un crédit partiel pour chaque bonne réponse.</div>`;
+}
+
+function actHtml(){
+  return `<div class="actions">
+    ${cur>0?`<button class="btn" id="prevb">← Précédent</button>`:""}
+    <button class="btn" id="checkb">Vérifier</button>
+    ${cur<Qs.length-1?`<button class="btn btn-primary" id="nextb">Suivant →</button>`:`<button class="btn btn-primary" id="finb">Voir mon score final</button>`}
+  </div>`;
+}
+
+function bindAct(){
+  document.getElementById("prevb")?.addEventListener("click",()=>{cur--;render();window.scrollTo(0,0);});
+  document.getElementById("nextb")?.addEventListener("click",()=>{cur++;render();window.scrollTo(0,0);});
+  document.getElementById("finb")?.addEventListener("click",showFinal);
+}
+
+/* ── DRAG ──────────────────────────────────────────────── */
+function renderDrag(q,panel){
+  const placed=q.userAnswers;
+  const usedIds=Object.values(placed);
+  const remaining=q.headers.filter(h=>!usedIds.includes(h.id));
+  panel.innerHTML=`${topHtml(q)}
+  <div class="drag-layout">
+    <div>
+      <div class="col-header">${q.leftLabel || "Éléments à placer"}</div>
+      <div id="src-zone">${remaining.map(h=>`<div class="card" draggable="true" data-id="${h.id}" data-from="src">${h.text}</div>`).join("")}</div>
+    </div>
+    <div>
+      <div class="col-header">${q.rightLabel || "Invites"}</div>
+      ${q.prompts.map(p=>{
+        const ph=q.headers.find(h=>h.id===placed[p.id]);
+        return `<div class="prom-lbl">${p.label}</div>
+        <div class="dropzone" data-pid="${p.id}">
+          ${ph?`<div class="card" draggable="true" data-id="${ph.id}" data-from="${p.id}">${ph.text}</div>`:""}
+        </div>`;
+      }).join("")}
+    </div>
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  panel.querySelectorAll(".card[draggable]").forEach(c=>{
+    c.addEventListener("dragstart",()=>{dragId=c.dataset.id;dragFrom=c.dataset.from;c.classList.add("dragging");});
+    c.addEventListener("dragend",()=>c.classList.remove("dragging"));
+  });
+  panel.querySelectorAll(".dropzone").forEach(dz=>{
+    dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over");});
+    dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+    dz.addEventListener("drop",e=>{
+      e.preventDefault();dz.classList.remove("over");
+      const pid=dz.dataset.pid;
+      if(dragFrom!=="src") delete placed[dragFrom];
+      const ex=placed[pid];if(ex) delete placed[pid];
+      placed[pid]=dragId;
+      renderDrag(q,panel);
+    });
+  });
+  const src=panel.querySelector("#src-zone");
+  src.addEventListener("dragover",e=>{e.preventDefault();src.style.background="var(--blue-bg)";});
+  src.addEventListener("dragleave",()=>src.style.background="");
+  src.addEventListener("drop",e=>{
+    e.preventDefault();src.style.background="";
+    if(dragFrom&&dragFrom!=="src"){delete placed[dragFrom];renderDrag(q,panel);}
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    let c=0;q.prompts.forEach(p=>{if(placed[p.id]===p.answer)c++;});
+    const tot=q.prompts.length;
+    scores[cur]=c/tot;submitted[cur]=true;
+    showBanner(c,tot);buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── ORDER ─────────────────────────────────────────────── */
+function renderOrder(q,panel){
+  panel.innerHTML=`${topHtml(q)}
+  <div class="order-list" id="olist">
+    ${q.userOrder.map((id,idx)=>{
+      const it=q.items.find(x=>x.id===id);
+      return `<div class="order-item" draggable="true" data-id="${id}" data-idx="${idx}">
+        <div class="order-num">${idx+1}</div>
+        <span>${it.text}</span>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  let dragSrc=null;
+  panel.querySelectorAll(".order-item").forEach(it=>{
+    it.addEventListener("dragstart",()=>{dragSrc=parseInt(it.dataset.idx);it.classList.add("dragging");});
+    it.addEventListener("dragend",()=>it.classList.remove("dragging"));
+    it.addEventListener("dragover",e=>{e.preventDefault();it.classList.add("drag-over");});
+    it.addEventListener("dragleave",()=>it.classList.remove("drag-over"));
+    it.addEventListener("drop",e=>{
+      e.preventDefault();it.classList.remove("drag-over");
+      const dest=parseInt(it.dataset.idx);
+      if(dragSrc!==null&&dragSrc!==dest){
+        const arr=q.userOrder;
+        const tmp=arr[dragSrc];arr[dragSrc]=arr[dest];arr[dest]=tmp;
+        renderOrder(q,panel);
+      }
+    });
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    let c=0;q.userOrder.forEach((id,i)=>{if(id===q.correctOrder[i])c++;});
+    const tot=q.correctOrder.length;
+    scores[cur]=c/tot;submitted[cur]=true;
+    showBanner(c,tot);buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── TRUE/FALSE ────────────────────────────────────────── */
+function renderTF(q,panel){
+  panel.innerHTML=`${topHtml(q)}
+  <div class="tf-list">
+    ${q.statements.map((s,i)=>{
+      const ua=q.userAnswers[s.id];
+      return `<div class="tf-item">
+        <div class="tf-stmt"><span class="tf-num">${i+1}.</span>${s.text}</div>
+        <div class="tf-btns">
+          <button class="tf-btn ${ua===true?"sel-v":""}" data-sid="${s.id}" data-val="true">Vrai</button>
+          <button class="tf-btn ${ua===false?"sel-f":""}" data-sid="${s.id}" data-val="false">Faux</button>
+        </div>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  panel.querySelectorAll(".tf-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      q.userAnswers[btn.dataset.sid]=btn.dataset.val==="true";
+      renderTF(q,panel);
+    });
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    let c=0;q.statements.forEach(s=>{if(q.userAnswers[s.id]===s.answer)c++;});
+    const tot=q.statements.length;
+    scores[cur]=c/tot;submitted[cur]=true;
+    showBanner(c,tot);buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── MCQ (checkbox, one or many answers) ─────────────────── */
+function renderMCQ(q,panel){
+  const sel=q.userSelected; // array of ids
+  panel.innerHTML=`${topHtml(q)}
+  <div class="mcq-hint">${q.multi?"Plusieurs réponses sont possibles.":"Une seule réponse est correcte."}</div>
+  <div class="mcq-list">
+    ${q.options.map(o=>{
+      const isSel=sel.includes(o.id);
+      return `<div class="mcq-option ${isSel?"selected":""}" data-oid="${o.id}">
+        <div class="mcq-box"></div>
+        <div>${o.text}</div>
+      </div>`;
+    }).join("")}
+  </div>
+  <div class="result-banner" id="rb"></div>
+  ${actHtml()}`;
+
+  panel.querySelectorAll(".mcq-option").forEach(opt=>{
+    opt.addEventListener("click",()=>{
+      const oid=opt.dataset.oid;
+      if(q.multi){
+        const idx=sel.indexOf(oid);
+        if(idx>-1) sel.splice(idx,1); else sel.push(oid);
+      } else {
+        q.userSelected = sel.includes(oid) ? [] : [oid];
+      }
+      renderMCQ(q,panel);
+    });
+  });
+  document.getElementById("checkb").addEventListener("click",()=>{
+    const correct=q.options.filter(o=>o.correct).map(o=>o.id);
+    const cur_sel=q.userSelected;
+    let c=0, tot=correct.length;
+    correct.forEach(id=>{if(cur_sel.includes(id))c++;});
+    // penalize wrong selections
+    const wrongSel=cur_sel.filter(id=>!correct.includes(id)).length;
+    let fraction=Math.max(0,(c-wrongSel))/tot;
+    fraction=Math.min(1,fraction);
+    scores[cur]=fraction;submitted[cur]=true;
+    const rb=document.getElementById("rb");
+    rb.classList.add("show");
+    if(fraction===1){rb.className="result-banner show ok";rb.textContent=`Parfait ! Toutes les bonnes réponses sont sélectionnées (${c}/${tot}).`;}
+    else if(fraction>=0.5){rb.className="result-banner show partial";rb.textContent=`${c}/${tot} bonnes réponses identifiées (pénalité appliquée pour les choix incorrects).`;}
+    else{rb.className="result-banner show bad";rb.textContent=`${c}/${tot} bonnes réponses identifiées. Revoyez ce thème.`;}
+    buildSidebar();
+  });
+  bindAct();
+}
+
+/* ── BANNER ────────────────────────────────────────────── */
+function showBanner(c,tot){
+  const rb=document.getElementById("rb");
+  rb.classList.add("show");
+  if(c===tot){rb.className="result-banner show ok";rb.textContent=`Parfait ! Toutes les réponses sont correctes (${c}/${tot}).`;}
+  else if(c>=Math.ceil(tot/2)){rb.className="result-banner show partial";rb.textContent=`${c}/${tot} bonnes réponses. Vous pouvez mieux faire !`;}
+  else{rb.className="result-banner show bad";rb.textContent=`${c}/${tot} bonnes réponses. Révisez bien ce thème.`;}
+}
+
+/* ── FINAL SCORE ───────────────────────────────────────── */
+function showFinal(){
+  const total=scores.reduce((a,b)=>a+(b||0),0);
+  const pct=Math.round((total/Qs.length)*100);
+  const panel=document.getElementById("question-panel");
+
+  // topic-level breakdown (group by category if present)
+  const cats={};
+  Qs.forEach((q,i)=>{
+    const cat=q.category||q.topic;
+    if(!cats[cat]) cats[cat]={sum:0,count:0};
+    cats[cat].sum += (scores[i]||0);
+    cats[cat].count += 1;
+  });
+
+  panel.innerHTML=`<div class="final-wrap">
+    <div style="font-size:12px;color:var(--text3);margin-bottom:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;">Résultats finaux</div>
+    <div class="final-pct">${pct}%</div>
+    <div class="final-sub">${total.toFixed(1)} / ${Qs.length} points · ${pct>=70?"Certification validée ✓":"Score insuffisant — révisez et recommencez"}</div>
+    <div class="final-by-topic">
+      <h3>Score par catégorie</h3>
+      ${Object.entries(cats).map(([cat,v])=>{
+        const p=Math.round((v.sum/v.count)*100);
+        const col=p>=70?"var(--green)":p>=40?"var(--amber)":"var(--red)";
+        return `<div class="topic-row"><span>${cat}</span><span style="color:${col};">${p}%</span></div>`;
+      }).join("")}
+    </div>
+    <div class="final-grid">
+      ${scores.map((s,i)=>{
+        const p=Math.round((s||0)*100);
+        const col=p===100?"var(--green)":p>=50?"var(--amber)":"var(--red)";
+        return `<div class="final-cell"><div class="fc-q">Q${i+1}</div><div class="fc-s" style="color:${col};">${p}%</div></div>`;
+      }).join("")}
+    </div>
+    <button class="btn btn-primary" onclick="resetAll()">Recommencer l'examen</button>
+  </div>`;
+  buildSidebar();
+}
+
+function resetAll(){
+  cur=0;secs=3000;
+  submitted=new Array(Qs.length).fill(false);
+  scores=new Array(Qs.length).fill(null);
+  Qs.forEach(q=>{
+    if(q.type==="drag") q.userAnswers={};
+    else if(q.type==="tf") q.userAnswers={};
+    else if(q.type==="mcq") q.userSelected=[];
+    else { q.userOrder=[...q.correctOrder].sort(()=>Math.random()-.5); }
+  });
+  timerEl.classList.remove("urgent");
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
